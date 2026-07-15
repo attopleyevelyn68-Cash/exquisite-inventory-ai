@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../database/database_helper.dart';
-import '../models/product.dart';
+import '../models/product.dart';import 'barcode_scanner_screen.dart';
+
 
 class AddProductScreen extends StatefulWidget {
   const AddProductScreen({super.key});
@@ -15,10 +16,12 @@ class _AddProductScreenState extends State<AddProductScreen> {
   final categoryController = TextEditingController();
   final quantityController = TextEditingController();
   final priceController = TextEditingController();
+  final barcodeController = TextEditingController();
 
   @override
   void dispose() {
     productIdController.dispose();
+    barcodeController.dispose();
     nameController.dispose();
     categoryController.dispose();
     quantityController.dispose();
@@ -29,12 +32,13 @@ class _AddProductScreenState extends State<AddProductScreen> {
   Future<void> saveProduct() async {
     try {
       Product product = Product(
-        productId: productIdController.text.trim(),
-        name: nameController.text.trim(),
-        category: categoryController.text.trim(),
-        quantity: int.parse(quantityController.text),
-        price: double.parse(priceController.text),
-      );
+  productId: productIdController.text.trim(),
+  barcode: barcodeController.text.trim(),
+  name: nameController.text.trim(),
+  category: categoryController.text.trim(),
+  quantity: int.parse(quantityController.text),
+  price: double.parse(priceController.text),
+);
 
       await DatabaseHelper.instance.insertProduct(product);
       await DatabaseHelper.instance.addHistory(
@@ -98,14 +102,45 @@ class _AddProductScreenState extends State<AddProductScreen> {
         padding: const EdgeInsets.all(20),
         child: ListView(
           children: [
-            buildTextField(productIdController, "Product ID"),
-            buildTextField(nameController, "Product Name"),
-            buildTextField(categoryController, "Category"),
-            buildTextField(
-              quantityController,
-              "Quantity",
-              keyboard: TextInputType.number,
+  buildTextField(productIdController, "Product ID"),
+
+  Row(
+    children: [
+      Expanded(
+        child: buildTextField(
+          barcodeController,
+          "Barcode",
+        ),
+      ),
+      const SizedBox(width: 10),
+      IconButton(
+        icon: const Icon(
+          Icons.qr_code_scanner,
+          size: 32,
+        ),
+        onPressed: () async {
+          final barcode = await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const BarcodeScannerScreen(),
             ),
+          );
+
+          if (barcode != null) {
+            barcodeController.text = barcode;
+          }
+        },
+      ),
+    ],
+  ),
+
+  buildTextField(nameController, "Product Name"),
+  buildTextField(categoryController, "Category"),
+  buildTextField(
+    quantityController,
+    "Quantity",
+    keyboard: TextInputType.number,
+  ),
             buildTextField(
               priceController,
               "Price",

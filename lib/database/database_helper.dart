@@ -57,16 +57,17 @@ class DatabaseHelper {
 
   Future<void> _createDB(Database db, int version) async {
     await db.execute('''
-    CREATE TABLE products(
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      productId TEXT NOT NULL,
-      name TEXT NOT NULL,
-      category TEXT NOT NULL,
-      quantity INTEGER NOT NULL,
-      price REAL NOT NULL,
-      isDeleted INTEGER NOT NULL DEFAULT 0
-    )
-    ''');
+CREATE TABLE products(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  productId TEXT NOT NULL,
+  barcode TEXT NOT NULL,
+  name TEXT NOT NULL,
+  category TEXT NOT NULL,
+  quantity INTEGER NOT NULL,
+  price REAL NOT NULL,
+  isDeleted INTEGER NOT NULL DEFAULT 0
+)
+''');
 
     await db.execute('''
     CREATE TABLE history(
@@ -142,19 +143,29 @@ class DatabaseHelper {
   }
 
   Future<List<Product>> searchProducts(String keyword) async {
-    final db = await database;
+  final db = await database;
 
-    final maps = await db.query(
-      'products',
-      where: 'name LIKE ? AND isDeleted = ?',
-      whereArgs: ['%$keyword%', 0],
-    );
+  final maps = await db.query(
+    'products',
+    where: '''
+      (name LIKE ? OR
+       productId LIKE ? OR
+       barcode LIKE ?)
+       AND isDeleted = ?
+    ''',
+    whereArgs: [
+      '%$keyword%',
+      '%$keyword%',
+      '%$keyword%',
+      0,
+    ],
+  );
 
-    return List.generate(
-      maps.length,
-      (index) => Product.fromMap(maps[index]),
-    );
-  }
+  return List.generate(
+    maps.length,
+    (index) => Product.fromMap(maps[index]),
+  );
+}
 
   // ==========================
   // REPORT METHODS

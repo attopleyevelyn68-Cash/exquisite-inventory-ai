@@ -20,6 +20,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
   late TextEditingController categoryController;
   late TextEditingController quantityController;
   late TextEditingController priceController;
+  late TextEditingController barcodeController;
 
   @override
   void initState() {
@@ -27,6 +28,9 @@ class _EditProductScreenState extends State<EditProductScreen> {
 
     productIdController =
         TextEditingController(text: widget.product.productId);
+
+        barcodeController =
+    TextEditingController(text: widget.product.barcode);
 
     nameController =
         TextEditingController(text: widget.product.name);
@@ -47,13 +51,14 @@ class _EditProductScreenState extends State<EditProductScreen> {
 
   Future<void> updateProduct() async {
     Product updatedProduct = Product(
-      id: widget.product.id,
-      productId: productIdController.text,
-      name: nameController.text,
-      category: categoryController.text,
-      quantity: int.parse(quantityController.text),
-      price: double.parse(priceController.text),
-    );
+  id: widget.product.id,
+  productId: productIdController.text,
+  barcode: barcodeController.text,
+  name: nameController.text,
+  category: categoryController.text,
+  quantity: int.parse(quantityController.text),
+  price: double.parse(priceController.text),
+);
 
     await DatabaseHelper.instance.updateProduct(updatedProduct);
 
@@ -79,6 +84,15 @@ class _EditProductScreenState extends State<EditProductScreen> {
                 labelText: "Product ID",
               ),
             ),
+
+            const SizedBox(height: 15),
+
+TextField(
+  controller: barcodeController,
+  decoration: const InputDecoration(
+    labelText: "Barcode",
+  ),
+),
 
             const SizedBox(height: 15),
 

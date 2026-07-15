@@ -1,6 +1,7 @@
 class Product {
   int? id;
   String productId;
+  String barcode;
   String name;
   String category;
   int quantity;
@@ -10,6 +11,7 @@ class Product {
   Product({
     this.id,
     required this.productId,
+    required this.barcode,
     required this.name,
     required this.category,
     required this.quantity,
@@ -23,6 +25,7 @@ class Product {
     return {
       'id': id,
       'productId': productId,
+      'barcode': barcode,
       'name': name,
       'category': category,
       'quantity': quantity,
@@ -35,6 +38,7 @@ class Product {
     return Product(
       id: map['id'],
       productId: map['productId'],
+      barcode: map['barcode'] ?? '',
       name: map['name'],
       category: map['category'],
       quantity: map['quantity'],

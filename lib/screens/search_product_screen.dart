@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../database/database_helper.dart';
 import '../models/product.dart';
+import 'barcode_scanner_screen.dart';
 
 class SearchProductScreen extends StatefulWidget {
   const SearchProductScreen({super.key});
@@ -31,8 +32,26 @@ class _SearchProductScreenState extends State<SearchProductScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Search Products"),
-      ),
+  title: const Text("Search Product"),
+  actions: [
+    IconButton(
+      icon: const Icon(Icons.qr_code_scanner),
+      onPressed: () async {
+        final barcode = await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const BarcodeScannerScreen(),
+          ),
+        );
+
+        if (barcode != null) {
+  searchController.text = barcode;
+  searchProducts(barcode);
+}
+      },
+    ),
+  ],
+),
       body: Padding(
         padding: const EdgeInsets.all(15),
         child: Column(
