@@ -5,15 +5,10 @@ import '../database/database_helper.dart';
 import 'add_product_screen.dart';
 import 'view_products_screen.dart';
 import 'search_product_screen.dart';
-import 'stock_in_screen.dart';
-import 'stock_out_screen.dart';
 import 'reports_screen.dart';
-import 'history_screen.dart';
-import 'low_stock_screen.dart';
-import 'recycle_bin_screen.dart';
-import 'analytics_screen.dart';
 import 'login_screen.dart';
-import 'package:exquisite_inventory_ai/widgets/app_drawer.dart';
+
+
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -420,7 +415,7 @@ GridView.count(
   ],
 ),
 
-            const SizedBox(height: 20),
+            const SizedBox(height: 25),
 
             const SizedBox(height: 25),
 
