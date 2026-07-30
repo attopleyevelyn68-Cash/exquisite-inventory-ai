@@ -1,4 +1,4 @@
-name: inventory_app
+name: exquisite_inventory_ai
 description: "Exquisite Inventory AI"
 publish_to: 'none'
 
@@ -21,6 +21,8 @@ dependencies:
   path_provider: ^2.1.6
   fl_chart: ^1.2.0
   mobile_scanner: ^7.2.1
+  uuid: ^4.6.0
+  barcode_widget: ^2.0.4
 
 dev_dependencies:
   flutter_test:

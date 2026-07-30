@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../database/database_helper.dart';
 import '../models/product.dart';import 'barcode_scanner_screen.dart';
+import '../utils/barcode_generator.dart';
+import '../widgets/barcode_card.dart';
 
 
 class AddProductScreen extends StatefulWidget {
@@ -28,6 +30,23 @@ class _AddProductScreenState extends State<AddProductScreen> {
     priceController.dispose();
     super.dispose();
   }
+
+@override
+void initState() {
+  super.initState();
+  generateCodes();
+}
+
+Future<void> generateCodes() async {
+  final next = await DatabaseHelper.instance.getNextProductNumber();
+
+  final number = next.toString().padLeft(6, '0');
+
+  setState(() {
+    productIdController.text = "PRD$number";
+    barcodeController.text = "EXQ$number";
+  });
+}
 
   Future<void> saveProduct() async {
     try {
@@ -81,13 +100,16 @@ class _AddProductScreenState extends State<AddProductScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 15),
       child: TextField(
-        controller: controller,
-        keyboardType: keyboard,
-        decoration: InputDecoration(
-          labelText: label,
-          border: const OutlineInputBorder(),
-        ),
-      ),
+  controller: controller,
+  keyboardType: keyboard,
+  onChanged: (_) {
+    setState(() {});
+  },
+  decoration: InputDecoration(
+    labelText: label,
+    border: const OutlineInputBorder(),
+  ),
+),
     );
   }
 
@@ -134,6 +156,15 @@ class _AddProductScreenState extends State<AddProductScreen> {
     ],
   ),
 
+  BarcodeCard(
+  barcode: barcodeController.text,
+  productName: nameController.text.isEmpty
+      ? "New Product"
+      : nameController.text,
+),
+
+const SizedBox(height: 15),
+
   buildTextField(nameController, "Product Name"),
   buildTextField(categoryController, "Category"),
   buildTextField(
@@ -163,4 +194,4 @@ class _AddProductScreenState extends State<AddProductScreen> {
       ),
     );
   }
-}
+} 

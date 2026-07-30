@@ -13,10 +13,11 @@ import 'low_stock_screen.dart';
 import 'recycle_bin_screen.dart';
 import 'analytics_screen.dart';
 import 'login_screen.dart';
+import 'package:exquisite_inventory_ai/widgets/app_drawer.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
-
+ 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
@@ -147,15 +148,174 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+
+    Widget buildOverviewCard({
+  required String title,
+  required String value,
+  required IconData icon,
+  required Color color,
+}) {
+  return Card(
+    elevation: 3,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(18),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CircleAvatar(
+            radius: 22,
+            backgroundColor: color.withOpacity(.15),
+            child: Icon(
+              icon,
+              color: color,
+            ),
+          ),
+
+          const SizedBox(height: 20),
+        
+
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 6),
+
+          Text(
+            title,
+            style: TextStyle(
+              color: Colors.grey[700],
+              fontSize: 14,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+  
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+       drawer: Drawer(
+    child: ListView(
+      padding: EdgeInsets.zero,
+      children: [
+
+        UserAccountsDrawerHeader(
+          accountName: const Text(
+            "Exquisite Inventory AI",
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          accountEmail: const Text(
+            "Smart Inventory Management",
+          ),
+          currentAccountPicture: const CircleAvatar(
+            child: Icon(
+              Icons.inventory,
+              size: 40,
+            ),
+          ),
+          decoration: const BoxDecoration(
+            color: Color(0xFF1565C0),
+          ),
+        ),
+
+        ListTile(
+          leading: const Icon(Icons.dashboard),
+          title: const Text("Dashboard"),
+          onTap: () {
+            Navigator.pop(context);
+          },
+        ),
+
+        ListTile(
+          leading: const Icon(Icons.add_box),
+          title: const Text("Add Product"),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const AddProductScreen(),
+              ),
+            );
+          },
+        ),
+
+        ListTile(
+          leading: const Icon(Icons.inventory_2),
+          title: const Text("View Products"),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const ViewProductsScreen(),
+              ),
+            );
+          },
+        ),
+
+        ListTile(
+          leading: const Icon(Icons.search),
+          title: const Text("Search Products"),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const SearchProductScreen(),
+              ),
+            );
+          },
+        ),
+
+        ListTile(
+          leading: const Icon(Icons.bar_chart),
+          title: const Text("Reports"),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const ReportsScreen(),
+              ),
+            );
+          },
+        ),
+
+        const Divider(),
+
+        ListTile(
+          leading: const Icon(Icons.logout, color: Colors.red),
+          title: const Text("Logout"),
+          onTap: () {
+            Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const LoginPage(),
+              ),
+              (route) => false,
+            );
+          },
+        ),
+      ],
+    ),
+  ),
       appBar: AppBar(
         title: const Text("Exquisite Inventory AI"),
         centerTitle: true,
       ),
       body: RefreshIndicator(
         onRefresh: loadDashboardData,
+
+        
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -212,200 +372,133 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
             const SizedBox(height: 20),
 
-            buildStatCard(
-              "Total Products",
-              totalProducts.toString(),
-              Icons.inventory,
-              Colors.blue,
-            ),
+            const Text(
+  "Inventory Overview",
+  style: TextStyle(
+    fontSize: 22,
+    fontWeight: FontWeight.bold,
+  ),
+),
 
-            buildStatCard(
-              "Total Stock",
-              totalStock.toString(),
-              Icons.storage,
-              Colors.green,
-            ),
+const SizedBox(height: 15),
 
-            buildStatCard(
-              "Inventory Value",
-              "GH₵${inventoryValue.toStringAsFixed(2)}",
-              Icons.attach_money,
-              Colors.orange,
-            ),
+GridView.count(
+  shrinkWrap: true,
+  physics: const NeverScrollableScrollPhysics(),
+  crossAxisCount: 2,
+  crossAxisSpacing: 15,
+  mainAxisSpacing: 15,
+  childAspectRatio: 1.8,
+  children: [
+    buildOverviewCard(
+      title: "Products",
+      value: totalProducts.toString(),
+      icon: Icons.inventory,
+      color: Colors.blue,
+    ),
 
-            buildStatCard(
-              "Low Stock",
-              lowStock.toString(),
-              Icons.warning,
-              Colors.red,
-            ),
+    buildOverviewCard(
+      title: "Stock",
+      value: totalStock.toString(),
+      icon: Icons.storage,
+      color: Colors.green,
+    ),
+
+    buildOverviewCard(
+      title: "Value",
+      value: "GH₵${inventoryValue.toStringAsFixed(0)}",
+      icon: Icons.attach_money,
+      color: Colors.orange,
+    ),
+
+    buildOverviewCard(
+      title: "Low Stock",
+      value: lowStock.toString(),
+      icon: Icons.warning,
+      color: Colors.red,
+    ),
+  ],
+),
 
             const SizedBox(height: 20),
 
-            GridView.count(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: 2,
-              crossAxisSpacing: 15,
-              mainAxisSpacing: 15,
-              childAspectRatio: 1.1,
-              children: [
+            const SizedBox(height: 25),
 
-                                buildCard(
-                  context,
-                  Icons.add_box,
-                  "Add Product",
-                  () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const AddProductScreen(),
-                      ),
-                    ).then((_) => loadDashboardData());
-                  },
-                ),
+const Text(
+  "Quick Actions",
+  style: TextStyle(
+    fontSize: 22,
+    fontWeight: FontWeight.bold,
+  ),
+),
 
-                buildCard(
-                  context,
-                  Icons.inventory_2,
-                  "View Products",
-                  () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const ViewProductsScreen(),
-                      ),
-                    ).then((_) => loadDashboardData());
-                  },
-                ),
+const SizedBox(height: 15),
 
-                buildCard(
-                  context,
-                  Icons.search,
-                  "Search",
-                  () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const SearchProductScreen(),
-                      ),
-                    );
-                  },
-                ),
+           GridView.count(
+  shrinkWrap: true,
+  physics: const NeverScrollableScrollPhysics(),
+  crossAxisCount: 2,
+  crossAxisSpacing: 15,
+  mainAxisSpacing: 15,
+  childAspectRatio: 1.1,
+  children: [
+    buildCard(
+      context,
+      Icons.add_box,
+      "Add Product",
+      () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const AddProductScreen(),
+          ),
+        ).then((_) => loadDashboardData());
+      },
+    ),
 
-                buildCard(
-                  context,
-                  Icons.arrow_circle_up,
-                  "Stock In",
-                  () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const StockInScreen(),
-                      ),
-                    ).then((_) => loadDashboardData());
-                  },
-                ),
+    buildCard(
+      context,
+      Icons.inventory_2,
+      "View Products",
+      () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const ViewProductsScreen(),
+          ),
+        ).then((_) => loadDashboardData());
+      },
+    ),
 
-                buildCard(
-                  context,
-                  Icons.arrow_circle_down,
-                  "Stock Out",
-                  () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const StockOutScreen(),
-                      ),
-                    ).then((_) => loadDashboardData());
-                  },
-                ),
+    buildCard(
+      context,
+      Icons.search,
+      "Search",
+      () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const SearchProductScreen(),
+          ),
+        );
+      },
+    ),
 
-                buildCard(
-                  context,
-                  Icons.analytics,
-                  "Analytics",
-                  () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const AnalyticsScreen(),
-                      ),
-                    );
-                  },
-                ),
-
-                buildCard(
-                  context,
-                  Icons.bar_chart,
-                  "Reports",
-                  () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const ReportsScreen(),
-                      ),
-                    );
-                  },
-                ),
-                                buildCard(
-                  context,
-                  Icons.warning_amber,
-                  "Low Stock",
-                  () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const LowStockScreen(),
-                      ),
-                    );
-                  },
-                ),
-
-                buildCard(
-                  context,
-                  Icons.history,
-                  "History",
-                  () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const HistoryScreen(),
-                      ),
-                    );
-                  },
-                ),
-
-                buildCard(
-                  context,
-                  Icons.delete,
-                  "Recycle Bin",
-                  () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const RecycleBinScreen(),
-                      ),
-                    );
-                  },
-                ),
-
-                buildCard(
-                  context,
-                  Icons.logout,
-                  "Logout",
-                  () {
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const LoginPage(),
-                      ),
-                      (route) => false,
-                    );
-                  },
-                ),
-              ],
-            ),
+    buildCard(
+      context,
+      Icons.bar_chart,
+      "Reports",
+      () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const ReportsScreen(),
+          ),
+        );
+      },
+    ),
+  ],
+),
           ],
         ),
       ),

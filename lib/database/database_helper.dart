@@ -21,6 +21,8 @@ class DatabaseHelper {
   Future<Database> _initDB(String filePath) async {
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, filePath);
+    
+    print("Database Path: $path");
 
     return await openDatabase(
       path,
@@ -191,6 +193,29 @@ CREATE TABLE products(
     return (result.first['total'] ?? 0) as int;
   }
 
+ Future<int> getNextProductNumber() async {
+  final db = await database;
+
+  final result = await db.rawQuery('''
+    SELECT productId
+    FROM products
+    ORDER BY id DESC
+    LIMIT 1
+  ''');
+
+  if (result.isEmpty) {
+    return 1;
+  }
+
+  final lastId = result.first['productId'].toString();
+
+  final number = int.parse(
+    lastId.replaceAll('PRD', ''),
+  );
+
+  return number + 1;
+}
+ 
   Future<double> getInventoryValue() async {
     final db = await database;
 
